@@ -47,9 +47,13 @@
     extraGroups = [
       "networkmanager"
       "wheel"
+      "video" # backlight write access (see udev rule below)
     ];
     packages = [ ];
   };
+
+  # brightnessctl's udev rule
+  services.udev.packages = [ pkgs.brightnessctl ];
 
   # Misc enabling bullshit
   programs.nix-ld.enable = true;
