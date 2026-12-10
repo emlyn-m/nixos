@@ -25,6 +25,7 @@
     claude-code
     nixd
     nix-ld
+    bitwarden-desktop
 
     android-tools
     rlwrap
@@ -163,7 +164,10 @@
     '';
   };
 
-  home.sessionVariables.EDITOR = "nano";
+  home.sessionVariables = {
+    EDITOR = "nano";
+    SSH_AUTH_SOCK = "$HOME/.bitwarden-ssh-agent.sock";
+  };
 
   programs.gh = {
     enable = true;
@@ -173,7 +177,7 @@
   # mango (wm) config + wallpaper
   xdg.configFile."mango/config.conf".source = ./mango/config.conf;
   xdg.configFile."mango/bg.png".source = ./mango/bg.png;
-
+  
   # walker binary caches
   nix.settings = {
     extra-substituters = [
@@ -209,7 +213,7 @@
         ) xmlFiles;
       };
   };
-
+  
   programs.ghostty = {
     enable = true;
     settings = {
