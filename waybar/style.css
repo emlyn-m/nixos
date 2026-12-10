@@ -1,0 +1,234 @@
+/* ported from the old arch install (mechabar base) */
+
+/*------------
+    colours
+------------*/
+
+@define-color text-dark  #eae0eb;
+@define-color text       #a09f9f;
+@define-color base       #c0bfbf;
+@define-color mantle     #b0afaf;
+@define-color crust      #a09f9f;
+
+@define-color pink       #f4b8e4;
+@define-color yellow     #e5c890;
+@define-color red        #e78284;
+@define-color green      #a6d189;
+
+@define-color hover-fg   alpha(@text-dark, 0.75);
+
+/* segment backgrounds, light -> dark towards the centre */
+@define-color temperature @base;
+@define-color memory      @mantle;
+@define-color cpu         @crust;
+@define-color time        @crust;
+@define-color date        @mantle;
+@define-color tray        @base;
+@define-color volume      @base;
+@define-color backlight   @mantle;
+@define-color battery     @crust;
+
+/*------------
+    general
+------------*/
+
+* {
+	all: initial; /* ignore GTK theme */
+	font-family: "0xProto Nerd Font";
+	font-weight: bold;
+	font-size: 16px;
+	color: @text-dark;
+}
+
+#waybar {
+	background-color: transparent;
+}
+
+button {
+	border-radius: 16px;
+	min-width: 16px;
+	padding: 0 10px;
+}
+button:hover {
+	color: @hover-fg;
+}
+
+tooltip {
+	border: 2px solid @text;
+	background-color: @text;
+}
+tooltip > box {
+	padding: 0 6px;
+}
+tooltip label,
+#mpris {
+	font-weight: normal;
+}
+
+.module,
+#custom-left_div,
+#custom-left_inv,
+#custom-right_div,
+#custom-right_inv {
+	margin-bottom: -1px; /* alignment */
+}
+
+#custom-left_div,
+#custom-left_inv,
+#custom-right_div,
+#custom-right_inv,
+#custom-distro {
+	font-size: 22px;
+}
+
+/*----------
+    left
+----------*/
+
+/* tray icons hidden but still there (keeps Signal's tray working); menus are separate popups and stay visible */
+#tray {
+	margin-left: 16px;
+	padding: 0 8px;
+	opacity: 0;
+}
+#tray menu {
+	padding: 4px 0;
+	border: 2px solid @text;
+	background-color: @text;
+}
+#tray menu menuitem {
+	padding: 2px 10px;
+}
+#tray menu menuitem:hover {
+	background-color: shade(@text, 0.85);
+}
+#tray menu label,
+#tray menu arrow,
+#tray menu check {
+	font-weight: normal;
+	font-size: 13px;
+}
+#tray menu menuitem:disabled label {
+	color: alpha(@text-dark, 0.5);
+}
+#tray menu separator {
+	min-height: 1px;
+	margin: 4px 0;
+	background-color: alpha(@text-dark, 0.3);
+}
+
+/*------------
+    centre
+------------*/
+
+#custom-left_div.2 { color: @temperature; }
+#temperature { background-color: @temperature; }
+
+#custom-left_div.3 { background-color: @temperature; color: @memory; }
+#memory { background-color: @memory; }
+
+#custom-left_div.4 { background-color: @memory; color: @cpu; }
+#cpu { background-color: @cpu; }
+#custom-left_inv.1 { color: @cpu; }
+
+#custom-left_div.5,
+#custom-right_div.2 { color: @text; }
+#custom-distro {
+	padding: 0 10px 0 5px;
+	background-color: @text;
+}
+
+#custom-right_inv.1 { color: @time; }
+#idle_inhibitor { background-color: @time; }
+
+#clock.time {
+	padding-right: 6px;
+	background-color: @time;
+}
+#custom-right_div.3 { background-color: @date; color: @time; }
+
+#clock.date {
+	padding-left: 6px;
+	background-color: @date;
+}
+#custom-right_div.4 { background-color: @tray; color: @date; }
+
+#network {
+	padding: 0 6px 0 4px;
+	background-color: @tray;
+}
+#bluetooth {
+	padding: 0 5px;
+	background-color: @tray;
+}
+#custom-right_div.5 { color: @tray; }
+
+/*-----------
+    right
+-----------*/
+
+#mpris {
+	padding: 0 12px;
+	color: @text;
+}
+
+#custom-left_div.6 { color: @volume; }
+#pulseaudio { background-color: @volume; }
+
+#custom-left_div.7 { background-color: @volume; color: @backlight; }
+#backlight { background-color: @backlight; }
+
+#custom-left_div.8 { background-color: @backlight; color: @battery; }
+#battery { background-color: @battery; }
+#custom-left_inv.2 { color: @battery; }
+
+#custom-notification {
+	padding: 0 4px 0 16px;
+	color: @text;
+}
+#custom-notification.notification,
+#custom-notification.dnd-notification {
+	color: @pink;
+}
+#custom-notification.dnd-none,
+#custom-notification.dnd-notification {
+	color: alpha(@text, 0.6);
+}
+
+#custom-power_menu {
+	padding: 0 19px 0 16px;
+	font-size: 19px;
+	color: @text;
+}
+
+/*------------
+    states
+------------*/
+
+#idle_inhibitor:hover,
+#clock.date:hover,
+#network:hover,
+#bluetooth:hover,
+#pulseaudio:hover,
+#idle_inhibitor.deactivated,
+#pulseaudio.output.muted,
+#pulseaudio.input.source-muted {
+	color: @hover-fg;
+}
+
+#memory.warning,
+#cpu.warning,
+#battery.warning {
+	color: @yellow;
+}
+
+#temperature.critical,
+#memory.critical,
+#cpu.critical,
+#battery.critical {
+	color: @red;
+}
+
+#battery.charging {
+	color: @green;
+}

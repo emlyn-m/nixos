@@ -1,0 +1,220 @@
+/* bloom — ported from ~/.config/wofi/bloom.css
+ *
+ * Kept from the wofi original: white background, #a09f9f -> #eae0eb gradient
+ * edge, #eae0eb selection, 0px corner radius everywhere, Geist Mono.
+ * Cleaned up: text contrast (was #a09f9f on white, ~2.3:1) and padding rhythm.
+ */
+
+@define-color bloom_bg #ffffff;
+@define-color bloom_accent #eae0eb; /* selection / hairlines */
+@define-color bloom_edge #a09f9f;   /* gradient edge, carets */
+@define-color bloom_fg #2e2b33;     /* primary text, ~13:1 on white */
+@define-color bloom_fg_dim #6f6b75; /* subtext / hints, ~5.3:1 */
+@define-color bloom_fg_faint #9b97a1; /* placeholders, decorative */
+
+@define-color error_bg_color #c34043;
+@define-color error_fg_color #ffffff;
+
+* {
+  all: unset;
+  font-family: "Geist Mono";
+  font-size: 14px;
+  color: @bloom_fg;
+}
+
+scrollbar {
+  opacity: 0;
+}
+
+.normal-icons {
+  -gtk-icon-size: 16px;
+}
+
+.large-icons {
+  -gtk-icon-size: 28px;
+}
+
+/* Uncomment to go text-only, like allow_images=false in the wofi config: */
+/* .item-image, .item-image-text { -gtk-icon-size: 0; font-size: 0; } */
+
+/* The 2px gradient frame. GTK4 won't render a gradient through border-image,
+ * so the wrapper *is* the gradient and .box paints the white fill on top. */
+.box-wrapper {
+  background: linear-gradient(135deg, @bloom_edge, @bloom_accent);
+  padding: 2px;
+  border-radius: 0;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+}
+
+.box {
+  background: @bloom_bg;
+  padding: 10px;
+}
+
+.search-container {
+  border-radius: 0;
+  border-bottom: 1px solid @bloom_accent;
+}
+
+.input {
+  background: transparent;
+  padding: 10px 12px;
+  color: @bloom_fg;
+  caret-color: @bloom_edge;
+}
+
+.input placeholder {
+  color: @bloom_fg_faint;
+}
+
+.input selection {
+  background: @bloom_accent;
+  color: @bloom_fg;
+}
+
+.content-container {
+}
+
+.scroll {
+}
+
+.list {
+  color: @bloom_fg;
+}
+
+.item-box {
+  border-radius: 0;
+  padding: 8px 12px;
+}
+
+child:selected .item-box,
+row:selected .item-box {
+  background: @bloom_accent;
+}
+
+.item-text {
+  color: @bloom_fg;
+}
+
+.item-subtext {
+  font-size: 12px;
+  color: @bloom_fg_dim;
+}
+
+.providerlist .item-subtext {
+  font-size: unset;
+  color: @bloom_fg_dim;
+}
+
+.item-image-text {
+  font-size: 24px;
+}
+
+.item-quick-activation {
+  background: @bloom_accent;
+  border-radius: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: @bloom_fg_dim;
+}
+
+/* on the selected row the chip would otherwise vanish into the selection */
+child:selected .item-quick-activation,
+row:selected .item-quick-activation {
+  background: alpha(@bloom_bg, 0.7);
+  color: @bloom_fg;
+}
+
+.placeholder,
+.elephant-hint {
+  color: @bloom_fg_faint;
+}
+
+.preview {
+  border: 1px solid @bloom_accent;
+  border-radius: 0;
+  color: @bloom_fg;
+}
+
+.preview .large-icons {
+  -gtk-icon-size: 64px;
+}
+
+.preview-box {
+  color: @bloom_fg;
+}
+
+popover {
+  background: @bloom_bg;
+  border: 1px solid @bloom_edge;
+  border-radius: 0;
+  padding: 8px;
+}
+
+.keybinds {
+  padding-top: 8px;
+  border-top: 1px solid @bloom_accent;
+  font-size: 12px;
+  color: @bloom_fg_dim;
+}
+
+.keybind-button {
+  color: @bloom_fg_dim;
+}
+
+.keybind-button:hover {
+  color: @bloom_fg;
+}
+
+.keybind-bind {
+  text-transform: lowercase;
+  color: @bloom_fg_faint;
+}
+
+.keybind-label {
+  padding: 2px 5px;
+  border-radius: 0;
+  border: 1px solid alpha(@bloom_edge, 0.4);
+  color: @bloom_fg_dim;
+}
+
+.error {
+  padding: 10px;
+  border-radius: 0;
+  background: @error_bg_color;
+  color: @error_fg_color;
+}
+
+.calc .item-text {
+  font-size: 22px;
+}
+
+.symbols .item-image {
+  font-size: 22px;
+}
+
+.todo.done .item-text-box {
+  opacity: 0.4;
+}
+
+.todo.urgent {
+  font-size: 22px;
+}
+
+.todo.active {
+  font-weight: bold;
+}
+
+.bluetooth.disconnected {
+  color: @bloom_fg_faint;
+}
+
+:not(.calc).current {
+  font-style: italic;
+}
+
+.preview-content.archlinuxpkgs,
+.preview-content.dnfpackages,
+.preview-content.aptpackages {
+  font-family: "Geist Mono", monospace;
+}
