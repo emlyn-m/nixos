@@ -55,6 +55,7 @@
       whois = "whois -H";
       showimg = "chafa";
       wifi = "nmcli con up id iPhone";
+      develop = "nix develop -c $SHELL";
     };
 
     initContent = ''
@@ -239,6 +240,7 @@
         "alt+9=goto_tab:9"
 
         "ctrl+shift+t=new_tab"
+	"ctrl+enter=unbind"
       ];
     };
   };

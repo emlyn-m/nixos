@@ -13,7 +13,6 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.systemd-boot.configurationLimit = 5;
 
-  # Use latest kernel.
   # TODO: look at using a surface kernel
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
@@ -65,14 +64,6 @@
     tailscale
   ];
 
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-
   programs.mango.enable = true;
   programs.zsh.enable = true;
   services.greetd = {
@@ -82,21 +73,19 @@
       user = "greeter";
     };
   };
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+    localNetworkGameTransfers.openFirewall = true;
+  };
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
   services.tailscale = {
     enable = true;
     useRoutingFeatures = "client";
   };
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
-  # Copy the NixOS configuration file and link it from the resulting system
-  # (/run/current-system/configuration.nix). This is useful in case you
-  # accidentally delete configuration.nix.
-  # system.copySystemConfiguration = true;
 
   system.stateVersion = "26.11"; # this is not the update button you are looking for.
 }
