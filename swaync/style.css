@@ -1,0 +1,750 @@
+/* lit/unlit state of the warmth button, rewritten at runtime by swaync/scripts/warmth.sh */
+@import url("warmth-state.css");
+
+/* bloom — swaync edition
+ *
+ * Same family as ~/.config/wofi/bloom.css and walker's bloom theme:
+ * white fill, 0px corners everywhere, Geist Mono, soft drop shadow,
+ * #eae0eb hairlines/selection. The frame is the old pastel rainbow
+ * (#a2f5ee cyan, #f5cbf4 pink) plus a mint, and it slowly drifts.
+ *
+ * Urgency is carried by the frame, not by colour-coded text:
+ *   low       pale lilac-grey edge, still
+ *   normal    pastel rainbow, slow drift
+ *   critical  pastel rainbow, fast shimmer, faint blush fill, never times out
+ *
+ * GTK4 can't paint a gradient through border-image, so (like walker) each
+ * framed widget's *parent* is the gradient and the child paints white over it,
+ * leaving 2px showing.
+ */
+
+:root {
+  --bloom-bg: #ffffff;
+  --bloom-accent: #eae0eb;     /* hairlines, hover, selection */
+  --bloom-edge: #a09f9f;
+  --bloom-fg: #2e2b33;         /* ~13:1 on white */
+  --bloom-fg-dim: #6f6b75;     /* ~5.3:1 */
+  --bloom-fg-faint: #9b97a1;   /* timestamps, placeholders */
+  --bloom-blush: #fffafe;      /* critical fill */
+
+  --cyan: #94efe6;
+  --mint: #b6f0b4;
+  --pink: #f3bdf1;
+  --lilac-grey: #dcd6e0;       /* low-urgency edge */
+  --peach: #ffe4d1;            /* warmth toggle, on */
+  --peach-edge: #f9cfb3;
+
+  --frame: 2px;
+  --shadow: 0 3px 8px rgba(46, 43, 51, 0.10);
+
+  /* swaync's own variables, pointed at bloom so anything unstyled still fits */
+  --cc-bg: var(--bloom-bg);
+  --noti-border-color: var(--bloom-accent);
+  --noti-bg: 255, 255, 255;
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: var(--bloom-accent);
+  --noti-bg-hover: var(--bloom-accent);
+  --noti-bg-focus: transparent;
+  --noti-bg-alt: transparent;
+  --noti-close-bg: transparent;
+  --noti-close-bg-hover: var(--bloom-accent);
+  --text-color: var(--bloom-fg);
+  --text-color-disabled: var(--bloom-fg-faint);
+  --bg-selected: var(--bloom-accent);
+  --border-radius: 0;
+  --border: none;
+  --notification-shadow: none;
+  --notification-icon-size: 44px;
+  --notification-app-icon-size: 16px;
+  --notification-group-icon-size: 20px;
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+  --hover-transition: background 120ms ease-in-out;
+  --group-collapse-transition: opacity 300ms ease-in-out;
+  --mpris-album-art-icon-size: 72px;
+  --widget-volume-row-icon-size: 18px;
+}
+
+/* Two full periods (cyan → mint → pink → cyan, twice) at 200% width, so
+ * sliding background-position 0% → 100% moves exactly one period and loops
+ * without a seam. */
+@keyframes bloom-drift {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+/* a quick lift-and-settle when a toast arrives */
+@keyframes bloom-arrive {
+  from { opacity: 0; margin-top: -6px; }
+  to   { opacity: 1; margin-top: 0; }
+}
+
+* {
+  font-family: "Geist Mono", monospace;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+notificationwindow,
+blankwindow,
+.blank-window,
+.floating-notifications {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------ toasts */
+
+.notification-row {
+  background: none;
+  outline: none;
+}
+
+.notification-row:focus {
+  background: none;
+}
+
+/* spacing + shadow live on the background; the frame itself is .notification
+ * (which carries the urgency class), and its children paint the white. */
+.notification-row .notification-background {
+  margin: 6px 6px 0 6px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.floating-notifications .notification-row .notification-background {
+  margin: 10px 12px 2px 12px;
+  animation: bloom-arrive 260ms ease-out;
+}
+
+.floating-notifications .notification-row .notification-background .notification {
+  box-shadow: var(--shadow);
+}
+
+/* the frame */
+.notification-row .notification-background .notification {
+  border-radius: 0;
+  border: none;
+  padding: var(--frame);
+  background-image: linear-gradient(
+    110deg,
+    var(--cyan), var(--mint), var(--pink),
+    var(--cyan), var(--mint), var(--pink),
+    var(--cyan)
+  );
+  background-size: 200% 100%;
+  animation: bloom-drift 9s linear infinite;
+}
+
+/* low: a whisper of the old bloom edge, no motion */
+.notification-row .notification-background .notification.low {
+  background-image: linear-gradient(110deg, var(--lilac-grey), var(--bloom-accent));
+  background-size: 100% 100%;
+  animation: none;
+}
+
+/* critical: same rainbow, but it shimmers */
+.notification-row .notification-background .notification.critical {
+  animation: bloom-drift 2.4s linear infinite;
+}
+
+/* the white fill */
+.notification-row .notification-background .notification > * {
+  background-color: var(--bloom-bg);
+}
+
+.notification-row .notification-background .notification.critical > * {
+  background-color: var(--bloom-blush);
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  padding: 10px 12px;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bloom-fg);
+  transition: var(--hover-transition);
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background-color: #f4eef5;
+}
+
+.notification-row .notification-background .notification .notification-default-action:not(:only-child) {
+  border-radius: 0;
+}
+
+.notification-content {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+}
+
+.notification-content .image {
+  -gtk-icon-filter: none;
+  -gtk-icon-size: var(--notification-icon-size);
+  border-radius: 0;
+  margin: 2px 12px 2px 0;
+}
+
+.notification-content .app-icon {
+  -gtk-icon-filter: none;
+  -gtk-icon-size: var(--notification-app-icon-size);
+  margin: 4px;
+}
+
+.notification-content .text-box label {
+  filter: none;
+}
+
+.notification-content .text-box .summary {
+  font-size: var(--font-size-summary);
+  font-weight: 600;
+  color: var(--bloom-fg);
+  background: transparent;
+}
+
+.notification-content .text-box .time {
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--bloom-fg-faint);
+  background: transparent;
+  margin-right: 28px;
+}
+
+.notification-content .text-box .body {
+  font-size: var(--font-size-body);
+  font-weight: normal;
+  color: var(--bloom-fg-dim);
+  background: transparent;
+  margin-top: 2px;
+}
+
+/* progress bar (volume/brightness OSD, downloads, ...) — a thin rainbow line */
+.notification-content progressbar {
+  margin-top: 8px;
+  min-height: 4px;
+}
+
+.notification-content progressbar trough {
+  min-height: 4px;
+  border-radius: 0;
+  border: none;
+  background: var(--bloom-accent);
+}
+
+.notification-content progressbar progress {
+  min-height: 4px;
+  border-radius: 0;
+  border: none;
+  background-image: linear-gradient(90deg, var(--cyan), var(--mint), var(--pink));
+}
+
+.notification-content .body-image {
+  margin-top: 8px;
+  border-radius: 0;
+  background-color: var(--bloom-bg);
+  -gtk-icon-filter: none;
+}
+
+/* inline reply (Signal etc.) */
+.notification-content .inline-reply {
+  margin-top: 8px;
+}
+
+.notification-content .inline-reply .inline-reply-entry {
+  background: var(--bloom-bg);
+  color: var(--bloom-fg);
+  caret-color: var(--bloom-edge);
+  border: 1px solid var(--bloom-accent);
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+  padding: 4px 8px;
+  min-height: 26px;
+}
+
+.notification-content .inline-reply .inline-reply-entry:focus-within {
+  border-color: var(--pink);
+}
+
+.notification-content .inline-reply .inline-reply-button {
+  margin-left: 4px;
+  background: var(--bloom-accent);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bloom-fg);
+  min-height: 26px;
+}
+
+.notification-content .inline-reply .inline-reply-button:disabled {
+  background: transparent;
+  color: var(--bloom-fg-faint);
+}
+
+/* action buttons */
+.notification .notification-alt-actions {
+  border-radius: 0;
+  border-top: 1px solid var(--bloom-accent);
+  padding: 0;
+}
+
+.notification .notification-action {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.notification .notification-action > button {
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  color: var(--bloom-fg-dim);
+  padding: 8px;
+  font-size: 12px;
+}
+
+.notification .notification-action > button:hover {
+  background: var(--bloom-accent);
+  color: var(--bloom-fg);
+}
+
+.notification .notification-action:not(:first-child) > button {
+  border-left: 1px solid var(--bloom-accent);
+}
+
+/* close button: a quiet square × */
+.close-button {
+  background: transparent;
+  color: var(--bloom-fg-faint);
+  padding: 0;
+  margin: 10px 10px 0 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  min-width: 20px;
+  min-height: 20px;
+  -gtk-icon-size: 12px;
+  transition: var(--hover-transition);
+}
+
+.close-button:hover {
+  background: var(--bloom-accent);
+  color: var(--bloom-fg);
+}
+
+/* ------------------------------------------------------------------ groups */
+
+.notification-group {
+  transition: opacity 200ms ease-in-out;
+}
+
+.notification-group:focus {
+  background: none;
+}
+
+.notification-group .notification-group-headers,
+.notification-group .notification-group-buttons {
+  margin: 4px 8px 0 8px;
+  color: var(--bloom-fg-dim);
+}
+
+.notification-group .notification-group-headers .notification-group-icon {
+  color: var(--bloom-fg-dim);
+  -gtk-icon-size: var(--notification-group-icon-size);
+}
+
+.notification-group .notification-group-headers .notification-group-header {
+  color: var(--bloom-fg-dim);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.notification-group .notification-group-buttons button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bloom-fg-faint);
+  min-height: 20px;
+  min-width: 20px;
+}
+
+.notification-group .notification-group-buttons button:hover {
+  background: var(--bloom-accent);
+  color: var(--bloom-fg);
+}
+
+.notification-group .notification-group-close-button .close-button {
+  margin: 10px 16px;
+}
+
+.notification-group.collapsed.not-expanded {
+  opacity: 0.45;
+}
+
+.notification-group.collapsed .notification-row:not(:last-child) .notification-action,
+.notification-group.collapsed .notification-row:not(:last-child) .notification-default-action {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------- control centre */
+
+/* The panel gets the same 2px drifting frame: .control-center is the
+ * gradient, its single child box paints white. */
+.control-center {
+  border-radius: 0;
+  padding: var(--frame);
+  color: var(--bloom-fg);
+  box-shadow: var(--shadow);
+  background-image: linear-gradient(
+    160deg,
+    var(--cyan), var(--mint), var(--pink),
+    var(--cyan), var(--mint), var(--pink),
+    var(--cyan)
+  );
+  background-size: 200% 100%;
+  animation: bloom-drift 14s linear infinite;
+}
+
+.control-center > * {
+  background: var(--bloom-bg);
+}
+
+.control-center .control-center-list {
+  background: transparent;
+}
+
+.control-center .control-center-list-placeholder {
+  opacity: 1;
+  color: var(--bloom-fg-faint);
+  font-size: 13px;
+}
+
+.control-center .control-center-list-placeholder image {
+  opacity: 0;
+}
+
+.control-center .control-center-list .notification-row .notification-background {
+  box-shadow: none;
+  margin: 6px 10px 0 10px;
+}
+
+/* ----------------------------------------------------------------- widgets */
+
+.widget {
+  margin: 0 10px;
+  padding: 8px 2px;
+  border-radius: 0;
+}
+
+/* title */
+.widget-title {
+  margin-top: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bloom-accent);
+}
+
+.widget-title > label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bloom-fg);
+  margin-left: 4px;
+}
+
+.widget-title > button,
+.widget-mpris button {
+  background: transparent;
+  border: 1px solid var(--bloom-accent);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--bloom-fg-dim);
+  padding: 2px 10px;
+  min-height: 22px;
+  font-size: 12px;
+  transition: var(--hover-transition);
+}
+
+.widget-title > button:hover,
+.widget-mpris button:hover {
+  background: var(--bloom-accent);
+  color: var(--bloom-fg);
+}
+
+/* dnd: the switch is the one solid splash of rainbow when it's on */
+.widget-dnd {
+  padding: 10px 2px;
+}
+
+.widget-dnd > label {
+  font-size: 13px;
+  color: var(--bloom-fg-dim);
+  margin-left: 4px;
+}
+
+.widget-dnd switch {
+  border-radius: 0;
+  border: 1px solid var(--bloom-accent);
+  background: var(--bloom-bg);
+  box-shadow: none;
+  min-height: 18px;
+  padding: 2px;
+  transition: background 200ms ease-in-out;
+}
+
+.widget-dnd switch:checked {
+  border-color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--cyan), var(--mint), var(--pink),
+    var(--cyan), var(--mint), var(--pink),
+    var(--cyan)
+  );
+  background-size: 200% 100%;
+  animation: bloom-drift 4s linear infinite;
+}
+
+.widget-dnd switch slider {
+  border-radius: 0;
+  background: var(--bloom-edge);
+  box-shadow: none;
+  border: none;
+  min-width: 18px;
+  min-height: 18px;
+}
+
+.widget-dnd switch:checked slider {
+  background: var(--bloom-bg);
+}
+
+.widget-dnd switch image {
+  -gtk-icon-size: 0;
+  opacity: 0;
+}
+
+/* mpris */
+.widget-mpris {
+  padding: 4px 0;
+  border-top: 1px solid var(--bloom-accent);
+}
+
+.widget-mpris .widget-mpris-player {
+  margin: 8px 2px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-background {
+  filter: blur(16px) saturate(1.2);
+  opacity: 0.35;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  padding: 12px;
+  background-color: alpha(#ffffff, 0.72);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art {
+  border-radius: 0;
+  box-shadow: 0 4px 12px rgba(46, 43, 51, 0.18);
+  -gtk-icon-size: var(--mpris-album-art-icon-size);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-title {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--bloom-fg);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-subtitle {
+  font-size: 12px;
+  color: var(--bloom-fg-dim);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay > box > button {
+  border: none;
+  min-width: 28px;
+  min-height: 28px;
+  color: var(--bloom-fg);
+}
+
+.widget-mpris > box > button {
+  border: none;
+}
+
+.widget-mpris > box > button:disabled {
+  opacity: 0.3;
+}
+
+/* sliders: a 2-column x 3-row grid
+ *
+ *   [+]  vol   ==========
+ *   [ ]  lux   ==========
+ *   [☾]  warm  ==========
+ *
+ * Column 1 is a 28px square (or empty space), column 2 is label + slider.
+ * swaync can't reorder widgets, so:
+ *   - every row reserves column 1 with left padding
+ *   - volume's expand button is natively *last* in its row: a negative margin
+ *     takes it out of the flow, and a transform slides it back to column 1
+ *     (GTK4 transforms move hit-testing too, so clicks still land)
+ *   - the warmth toggle is its own buttons-grid widget after slider#warm,
+ *     shrunk to one cell with margins and pulled up into that row
+ * The pixel offsets assume control-center-width 420 (see config.json) and
+ * were checked against screenshots; change the width and re-tune these.
+ * Labels are padded to 4 chars in config.json so the monospace text lines up.
+ */
+.widget-volume,
+.widget-slider {
+  margin: 0 10px;
+  padding: 4px 2px;
+}
+
+.widget-slider {
+  padding-left: 38px;          /* 2 + 28 cell + 8 gap */
+  min-height: 28px;
+}
+
+.widget-volume > box {
+  padding-left: 36px;          /* 28 cell + 8 gap */
+  min-height: 28px;
+}
+
+.widget-volume > box > label,
+.widget-slider > label {
+  font-size: 12px;
+  color: var(--bloom-fg-dim);
+  min-width: 36px;
+}
+
+.widget-volume scale,
+.widget-slider scale {
+  padding: 0 6px;
+}
+
+/* the square cell buttons */
+.widget-volume > box > button,
+.widget-buttons-grid flowboxchild > button {
+  min-width: 26px;             /* + 1px border each side = 28 */
+  min-height: 26px;
+  padding: 0;
+  border: 1px solid var(--bloom-accent);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bloom-bg);
+  color: var(--bloom-fg-dim);
+  font-size: 14px;
+  transition: var(--hover-transition);
+}
+
+.widget-volume > box > button:hover,
+.widget-buttons-grid flowboxchild > button:hover {
+  background: var(--bloom-accent);
+  color: var(--bloom-fg);
+}
+
+/* keyboard focus: a quiet grey ring instead of GTK's blue one */
+.widget-volume > box > button:focus-visible,
+.widget-buttons-grid flowboxchild > button:focus-visible {
+  outline: 1px solid var(--bloom-edge);
+  outline-offset: -1px;
+}
+
+.widget-volume > box > button:focus:not(:focus-visible),
+.widget-buttons-grid flowboxchild > button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.widget-volume > box > button:checked {
+  background: var(--bloom-accent);
+  color: var(--bloom-fg);
+}
+
+/* volume "+": out of the flow, then slid from the row's end to column 1.
+ * it sits at x = 356 - 28 (row content after padding); target is x = -36 */
+.widget-volume > box > button {
+  margin-left: -28px;
+  transform: translateX(-364px);
+}
+
+/* warmth toggle: one 28px cell at column 1, pulled up 36px (one row) */
+.widget-buttons-grid {
+  margin: -36px 376px 8px 16px; /* right: 420 - 16 - 28 (measured) */
+  padding: 4px 0;
+}
+
+.widget-buttons-grid flowbox,
+.widget-buttons-grid flowboxchild {
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+}
+
+/* the moon glyph comes from the waybar nerd font (one mono cell wide) */
+.widget-buttons-grid flowboxchild > button {
+  font-family: "0xProto Nerd Font", "Geist Mono", monospace;
+}
+
+/* lit (warmth == PRESET) comes from warmth-state.css, imported at the top */
+
+scale trough {
+  min-height: 4px;
+  border-radius: 0;
+  border: none;
+  background: var(--bloom-accent);
+  box-shadow: none;
+}
+
+scale highlight {
+  min-height: 4px;
+  border-radius: 0;
+  border: none;
+  background-image: linear-gradient(90deg, var(--cyan), var(--mint), var(--pink));
+}
+
+scale slider {
+  min-width: 10px;
+  min-height: 14px;
+  margin: -6px 0;
+  border-radius: 0;
+  border: 1px solid var(--bloom-edge);
+  background: var(--bloom-bg);
+  box-shadow: none;
+  outline: none;
+}
+
+scale slider:hover {
+  border-color: var(--bloom-fg-dim);
+}
+
+/* per-app volume list lines up under column 2 */
+.per-app-volume {
+  background: transparent;
+  margin: 6px 0 0 36px;
+  border-left: 2px solid var(--bloom-accent);
+  border-radius: 0;
+}
+
+.widget-volume row,
+.widget-volume list {
+  background: transparent;
+}
+
+.widget-volume row image {
+  -gtk-icon-size: var(--widget-volume-row-icon-size);
+}
+
+/* inhibitors (if added later) */
+.widget-inhibitors > label {
+  font-size: 13px;
+  color: var(--bloom-fg-dim);
+}
+
+.widget-inhibitors > button {
+  border-radius: 0;
+}

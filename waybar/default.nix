@@ -27,11 +27,12 @@ let
     ncurses # tput
   ];
 
-  subs = {
+  substitute = import ../lib/substitute.nix {
     term = "${lib.getExe config.programs.ghostty.package} -e";
     notify-send = lib.getExe' pkgs.libnotify "notify-send";
     nmcli = lib.getExe' pkgs.networkmanager "nmcli";
     bluetoothctl = lib.getExe' pkgs.bluez "bluetoothctl";
+    swaync-client = lib.getExe' config.services.swaync.package "swaync-client";
 
     backlight = script "backlight" [ pkgs.brightnessctl pkgs.gawk ];
     volume = script "volume" [ pkgs.pulseaudio pkgs.gawk ];
@@ -40,17 +41,6 @@ let
     bluetooth = script "bluetooth" (fzfDeps ++ [ pkgs.bluez pkgs.gawk ]);
     power-menu = script "power-menu" fzfDeps;
   };
-
-  substitute =
-    v:
-    if builtins.isString v then
-      builtins.replaceStrings (map (n: "@${n}@") (builtins.attrNames subs)) (builtins.attrValues subs) v
-    else if builtins.isAttrs v then
-      builtins.mapAttrs (_: substitute) v
-    else if builtins.isList v then
-      map substitute v
-    else
-      v;
 in
 {
   home.packages = [ pkgs.nerd-fonts._0xproto ];

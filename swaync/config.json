@@ -1,0 +1,103 @@
+{
+  "ignore-gtk-theme": true,
+  "cssPriority": "user",
+  "positionX": "right",
+  "positionY": "top",
+  "layer": "overlay",
+  "layer-shell": true,
+  "layer-shell-cover-screen": true,
+  "control-center-layer": "top",
+  "control-center-positionX": "right",
+  "control-center-positionY": "top",
+  "control-center-margin-top": 6,
+  "control-center-margin-bottom": 6,
+  "control-center-margin-right": 6,
+  "control-center-margin-left": 6,
+  "control-center-width": 420,
+  "fit-to-screen": true,
+  "notification-window-width": 400,
+  "notification-icon-size": 44,
+  "notification-body-image-height": 120,
+  "notification-body-image-width": 240,
+  "notification-2fa-action": true,
+  "notification-inline-replies": true,
+  "notification-grouping": true,
+  "image-visibility": "when-available",
+  "timeout": 6,
+  "timeout-low": 3,
+  "timeout-critical": 0,
+  "transition-time": 220,
+  "relative-timestamps": true,
+  "keyboard-shortcuts": true,
+  "hide-on-clear": true,
+  "hide-on-action": true,
+  "script-fail-notify": true,
+  "text-empty": "all quiet  ✿",
+  "widgets": [
+    "title",
+    "dnd",
+    "notifications",
+    "mpris",
+    "volume",
+    "slider#lux",
+    "slider#warm",
+    "buttons-grid#warm"
+  ],
+  "widget-config": {
+    "title": {
+      "text": "notifications",
+      "clear-all-button": true,
+      "button-text": "clear"
+    },
+    "dnd": {
+      "text": "do not disturb"
+    },
+    "notifications": {
+      "vexpand": true
+    },
+    "mpris": {
+      "show-album-art": "always",
+      "image-size": 72,
+      "autohide": true,
+      "loop-carousel": true
+    },
+    "volume": {
+      "label": "vol ",
+      "show-per-app": true,
+      "show-per-app-icon": true,
+      "expand-button-label": "+",
+      "collapse-button-label": "−",
+      "empty-list-label": "nothing playing"
+    },
+    "slider#lux": {
+      "label": "lux ",
+      "cmd_getter": "@brightnessctl@ -e1.5 -m | cut -d, -f4 | tr -d %",
+      "cmd_setter": "@brightnessctl@ -q -e1.5 -n1 set $value%",
+      "min": 0,
+      "max": 100,
+      "value_scale": 0,
+      "min_limit": 0,
+      "max_limit": 100
+    },
+    "slider#warm": {
+      "label": "warm",
+      "cmd_getter": "@warmth@ get",
+      "cmd_setter": "@warmth@ set $value",
+      "min": 0,
+      "max": 100,
+      "value_scale": 0,
+      "min_limit": 0,
+      "max_limit": 100
+    },
+    "buttons-grid#warm": {
+      "buttons-per-row": 1,
+      "actions": [
+        {
+          "label": "󰖔",
+          "type": "normal",
+          "command": "@warmth@ toggle"
+        }
+      ]
+    }
+  }
+}

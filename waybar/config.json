@@ -266,8 +266,6 @@
 		"tooltip-format": "Discharging: {time}",
 		"tooltip-format-charging": "Charging: {time}",
 		"events": {
-			"on-discharging-warning": "@notify-send@ 'Battery Low (20%)' -i 'battery-020'",
-			"on-discharging-critical": "@notify-send@ 'Battery Critical (10%)' -u critical -i 'battery-010'",
 			"on-charging-100": "@battery-full@ notify",
 			"on-discharging-good": "@battery-full@ reset"
 		}
@@ -278,8 +276,7 @@
 		"tooltip-format": "Power Menu"
 	},
 	"custom/notification": {
-		"exec": "swaync-client -swb",
-		"exec-if": "command -v swaync-client",
+		"exec": "@swaync-client@ -swb",
 		"return-type": "json",
 		"escape": true,
 		"format": "{icon}",
@@ -293,9 +290,9 @@
 			"dnd-inhibited-none": "󱃒",
 			"dnd-inhibited-notification": "󰂤"
 		},
-		"on-click": "swaync-client -t -sw",
-		"on-click-right": "swaync-client -d -sw",
-		"on-click-middle": "swaync-client -C -sw",
+		"on-click": "@swaync-client@ -t -sw",
+		"on-click-right": "@swaync-client@ -d -sw",
+		"on-click-middle": "@swaync-client@ -C -sw",
 		"tooltip": true
 	},
 	"custom/left_div#2": {

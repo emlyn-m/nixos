@@ -11,6 +11,7 @@
     inputs.walker.homeManagerModules.default
     inputs.helium-flake.homeModules.default
     ./waybar
+    ./swaync
   ];
 
   home.username = "emlyn";
@@ -27,7 +28,6 @@
 
     android-tools
     rlwrap
-    wlsunset
     swaybg
     python3
     whois
@@ -123,8 +123,8 @@
           echo -e "\x1b[38;5;139m\x1b[1musage:\x1b[0m sunset [temp_k]"
           return 1
         fi
-        pkill -x wlsunset
-        wlsunset -t $(( $1 - 1 )) -T $1 &!
+        # wl-gammarelay-rs owns the gamma ramp now (see swaync/), so wlsunset can't run alongside it
+        busctl --user set-property rs.wl-gammarelay / rs.wl.gammarelay Temperature q $1
       }
 
       function markdown() {
