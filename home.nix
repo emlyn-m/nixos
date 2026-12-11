@@ -90,10 +90,21 @@
         PROMPT_WORKDIR="%F{$PC_WORKDIR}🭨%f%K{$PC_WORKDIR}%F{255}%B %~/ %b%f%k%F{$PC_WORKDIR}🭬%f"
       }
 
+      function gen_rprompt_nixdev() {
+        local PC_NIXDEV=204
+        local PC_NIXDEV_FG=235
+        RPROMPT_NIXDEV=""
+        if [[ -n "$IN_NIX_SHELL" ]]; then
+          RPROMPT_NIXDEV="%K{$PC_NIXDEV}%F{$PC_NIXDEV_FG} nix-dev %f%k"
+        fi
+
+      }
+
       function winterPrecmd() {
         gen_prompt_whoami
         gen_prompt_branch
         gen_prompt_workdir
+        gen_rprompt_nixdev
         print ""
       }
       precmd_functions=(''${precmd_functions:#winterPrecmd})
@@ -104,7 +115,8 @@
 
       PC_ERRNO=204
       PC_ERRNO_FG=235
-      RPROMPT="%(?..%F{$PC_ERRNO}🭮%f%K{$PC_ERRNO}%F{$PC_ERRNO_FG} %? %f%k)"
+      RPROMPT='%(?..%F{$PC_ERRNO}🭮%f%K{$PC_ERRNO}%F{$PC_ERRNO_FG} %? %f%k) $RPROMPT_NIXDEV'
+
 
       # -- no-arg wrappers --
       function git() { if [[ -n $1 ]]; then command git "$@"; else command git status; fi }
