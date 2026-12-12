@@ -26,6 +26,8 @@
     nixd
     nix-ld
     bitwarden-desktop
+    prismlauncher
+    signal-desktop
 
     android-tools
     rlwrap
@@ -33,6 +35,7 @@
     python3
     whois
     chafa
+    direnv
 
     ibm-plex
     geist-font
