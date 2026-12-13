@@ -46,13 +46,16 @@
     extraGroups = [
       "networkmanager"
       "wheel"
-      "video" # backlight write access (see udev rule below)
+      "video"
     ];
     packages = [ ];
   };
 
-  # brightnessctl's udev rule
   services.udev.packages = [ pkgs.brightnessctl ];
+  services.logind.settings.Login = {
+    HandlePowerKey = "ignore";
+    HandlePowerKeyLongPress = "poweroff";
+  };
 
   # Misc enabling bullshit
   programs.nix-ld.enable = true;
