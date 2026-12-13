@@ -28,7 +28,8 @@
     bitwarden-desktop
     prismlauncher
     signal-desktop
-
+    t3code
+    
     android-tools
     rlwrap
     swaybg

@@ -66,6 +66,8 @@
 
   programs.mango.enable = true;
   programs.zsh.enable = true;
+  
+  services.gnome.gnome-keyring.enable = true;
   services.greetd = {
     enable = true;
     settings.default_session = {
@@ -73,6 +75,8 @@
       user = "greeter";
     };
   };
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
   programs.steam = {
     enable = true;
     remotePlay.openFirewall = true;
